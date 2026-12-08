@@ -1,0 +1,14 @@
+numpy
+sounddevice
+scipy
+faster-whisper
+langchain
+langchain-core
+av==18.1.0
+torch 
+torchvision 
+torchaudio
+transformers==4.55.4 
+accelerate 
+bitsandbytes 
+soundfile
