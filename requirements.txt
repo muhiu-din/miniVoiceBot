@@ -12,3 +12,5 @@ transformers==4.55.4
 accelerate 
 bitsandbytes 
 soundfile
+silero-vad
+fastapi "uvicorn[standard]"

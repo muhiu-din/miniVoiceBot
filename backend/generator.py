@@ -1,10 +1,16 @@
 import torch
+from threading import Event
 import soundfile as sf
 
 from transformers import (
     Qwen2_5OmniForConditionalGeneration,
     Qwen2_5OmniProcessor,
-    BitsAndBytesConfig
+    BitsAndBytesConfig,
+    StoppingCriteriaList
+)
+from cancellation import (
+    InterruptCriteria,
+    GenerationCancelled
 )
 
 MODEL_ID = "Qwen/Qwen2.5-Omni-3B"
@@ -33,28 +39,72 @@ model = Qwen2_5OmniForConditionalGeneration.from_pretrained(
 model.eval()
 
 
-def generate_response(user_text):
+def generate_response(
+    conversation,
+    cancel_event=None
+):
 
-    conversation = [
-        {
-            "role": "system",
-            "content": [
-                {
-                    "type": "text",
-                    "text": "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving auditory and visual inputs, as well as generating text and speech."
-                }
-            ]
-        },
-        {
-            "role": "user",
-            "content": [
-                {
-                    "type": "text",
-                    "text": user_text
-                }
-            ]
-        }
+    if cancel_event is None:
+        cancel_event = Event()
+
+    if cancel_event.is_set():
+        raise GenerationCancelled()
+
+    criteria = StoppingCriteriaList([
+        InterruptCriteria(cancel_event)
+    ])
+
+    inputs = processor.apply_chat_template(
+        conversation,
+        add_generation_prompt=True,
+        tokenize=True,
+        return_dict=True,
+        return_tensors="pt"
+    ).to(model.thinker.device)
+
+    with torch.inference_mode():
+
+        text_ids, audio = model.generate(
+            **inputs,
+            return_audio=True,
+
+            thinker_max_new_tokens=64,
+            talker_max_new_tokens=512,
+
+            thinker_stopping_criteria=criteria,
+            talker_stopping_criteria=criteria
+        )
+
+    if cancel_event.is_set():
+        raise GenerationCancelled()
+
+    new_tokens = text_ids[
+        :, inputs["input_ids"].shape[1]:
     ]
+
+    response = processor.batch_decode(
+        new_tokens,
+        skip_special_tokens=True
+    )[0]
+
+    waveform = (
+        audio.reshape(-1)
+        .detach()
+        .float()
+        .cpu()
+        .numpy()
+    )
+
+    output_path = "audio/output.wav"
+
+    sf.write(
+        output_path,
+        waveform,
+        samplerate=24000
+    )
+
+    return response, output_path
+
 
     inputs = processor.apply_chat_template(
         conversation,
@@ -70,6 +120,8 @@ def generate_response(user_text):
             **inputs,
             return_audio=True,
             thinker_max_new_tokens=64,
+            thinker_use_cache=True,
+            talker_use_cache=True,
             talker_max_new_tokens=512
         )
 
@@ -93,13 +145,3 @@ def generate_response(user_text):
     )
 
     return response, output_path
-
-
-if __name__ == "__main__":
-
-    response, audio_path = generate_response(
-        "Introduce yourself in one short sentence."
-    )
-
-    print("AI:", response)
-    print("Audio saved:", audio_path)
