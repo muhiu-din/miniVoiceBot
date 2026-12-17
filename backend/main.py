@@ -1,69 +1,116 @@
-from threading import Thread, Event
+from time import perf_counter
 
 from recorder import record_audio
 from transcriber import transcribe_audio
-from conversation import chat
-from speaker import play_audio
+from conversation import clear_history
+from speaker import speak, warmup
+from translation_client import start_translator
+from audio_pipeline import stream_response
 
 
 def main():
 
-    print("MiniVoiceBot is ready!")
+    start_translator()
 
-    INPUT_PATH = "audio/input.wav"
+    warmup()
 
-    record_audio(output_path=INPUT_PATH)
+    print("Interruptible MiniVoiceBot is ready!")
+
+    speak(
+        "السلام علیکم، میں آپ کی کیا مدد کر سکتا ہوں؟",
+        "ur"
+    )
+
+    pending_audio = None
+
 
     while True:
 
-        user_text = transcribe_audio(INPUT_PATH)
+        if pending_audio is None:
+
+            record_audio()
+
+            audio_path = "audio/input.wav"
+
+        else:
+
+            audio_path = pending_audio
+
+            pending_audio = None
+
+            print("Processing interrupted speech...")
+
+
+        start = perf_counter()
+
+        user_text, language = transcribe_audio(
+            audio_path
+        )
 
         if not user_text.strip():
 
-            record_audio(output_path=INPUT_PATH)
+            print("No speech understood.")
 
             continue
 
+
         print("You:", user_text)
 
-        if user_text.lower().strip(" .!?") in [
+        command = user_text.lower().strip(" .!?")
+
+
+        if command in [
             "exit",
             "quit",
-            "goodbye"
+            "goodbye",
+            "stop"
         ]:
-            break
 
-        response, audio_path = chat(user_text)
-
-        print("AI:", response)
-
-        interrupt_event = Event()
-
-        speaker_thread = Thread(
-            target=play_audio,
-            args=(audio_path, interrupt_event)
-        )
-
-        speaker_thread.start()
-
-        try:
-
-            record_audio(
-                interrupt_event=interrupt_event,
-                output_path=INPUT_PATH
+            speak(
+                "Goodbye!"
+                if language == "en"
+                else "اللہ حافظ",
+                language
             )
 
-        finally:
+            break
 
-            interrupt_event.set()
 
-            speaker_thread.join()
+        if command in [
+            "clear history",
+            "reset conversation",
+            "forget the conversation"
+        ]:
+
+            clear_history()
+
+            speak(
+                "Conversation cleared."
+                if language == "en"
+                else "گفتگو کی یادداشت صاف کر دی گئی ہے۔",
+                language
+            )
+
+            continue
+
+
+        pending_audio = stream_response(
+            user_text,
+            language
+        )
+
+        print(
+            f"Total turn time: "
+            f"{perf_counter() - start:.2f}s"
+        )
 
 
 if __name__ == "__main__":
 
     try:
+
         main()
 
     except KeyboardInterrupt:
+
         print("\nVoiceBot stopped.")

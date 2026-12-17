@@ -1,0 +1,6 @@
+# Dependencies for the isolated IndicTrans2 worker environment.
+# Create .venv_translation separately from the main backend environment.
+torch
+transformers==4.55.4
+indictranstoolkit==1.1.1
+sentencepiece

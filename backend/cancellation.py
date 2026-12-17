@@ -1,29 +1,29 @@
-import torch
-
 from threading import Event
-from transformers import StoppingCriteria
+
+from transformers import (
+    StoppingCriteria,
+    StoppingCriteriaList
+)
 
 
-class GenerationCancelled(Exception):
-    pass
+class CancelGeneration(StoppingCriteria):
 
-
-class InterruptCriteria(StoppingCriteria):
-
-    def __init__(self, cancel_event: Event):
+    def __init__(self, cancel_event):
 
         self.cancel_event = cancel_event
 
     def __call__(self, input_ids, scores, **kwargs):
 
-        if self.cancel_event.is_set():
+        return self.cancel_event.is_set()
 
-            raise GenerationCancelled(
-                "User interrupted generation"
-            )
 
-        return torch.zeros(
-            input_ids.shape[0],
-            dtype=torch.bool,
-            device=input_ids.device
-        )
+def create_cancellation():
+
+    return Event()
+
+
+def stopping_criteria(cancel_event):
+
+    return StoppingCriteriaList([
+        CancelGeneration(cancel_event)
+    ])

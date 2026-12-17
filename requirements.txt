@@ -1,16 +1,26 @@
+# Core API and authentication
+fastapi
+uvicorn[standard]
+python-dotenv
+PyJWT[crypto]
+pydantic
+
+# Audio capture, processing, and speech recognition
 numpy
-sounddevice
 scipy
-faster-whisper
-langchain
-langchain-core
-av==18.1.0
-torch 
-torchvision 
-torchaudio
-transformers==4.55.4 
-accelerate 
-bitsandbytes 
+sounddevice
 soundfile
+faster-whisper
 silero-vad
-fastapi "uvicorn[standard]"
+
+# Local language models, embeddings, and retrieval
+torch
+transformers==4.55.4
+accelerate
+bitsandbytes
+sentence-transformers
+chromadb
+langchain-core
+
+# Optional compatibility dependency used by the audio stack
+av==18.1.0

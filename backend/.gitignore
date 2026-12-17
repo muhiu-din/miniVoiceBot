@@ -1,0 +1,9 @@
+# Private user databases
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Environment variables
+backend/.env
+frontend/.env.local
+data/vector_db/

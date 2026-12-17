@@ -1,0 +1,13 @@
+# One recognition hint per line. Use names, places, and unusual terms.
+# Common Urdu sentences do not need to be listed.
+# Keep this list short. Changes apply to the next transcription.
+
+MiniVoiceBot
+Muhiu Din
+Sky47
+Air University
+Islamabad
+اسلام آباد
+Qwen
+ChromaDB
+RAG

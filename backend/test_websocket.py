@@ -1,48 +1,69 @@
 import asyncio
 import json
+import base64
+import websockets
 
 from pathlib import Path
-import websockets
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+AUDIO_PATH = BASE_DIR / "audio" / "input.wav"
+
+URL = "ws://127.0.0.1:8000/ws"
 
 
 async def test():
 
-    uri = "ws://localhost:8000/voice"
-
     async with websockets.connect(
-        uri,
-        max_size=10 * 1024 * 1024
+        URL,
+        max_size=20 * 1024 * 1024
     ) as websocket:
 
-        audio = Path("audio/input.wav").read_bytes()
+        print(await websocket.recv())
 
-        await websocket.send(audio)
+        await websocket.send(
+            AUDIO_PATH.read_bytes()
+        )
+
+        index = 0
 
         while True:
 
-            message = await websocket.recv()
+            message = json.loads(
+                await websocket.recv()
+            )
 
-            if isinstance(message, bytes):
+            event_type = message["type"]
 
-                Path("audio/test_output.wav").write_bytes(
-                    message
+            if event_type == "audio":
+
+                index += 1
+
+                path = (
+                    BASE_DIR
+                    / "audio"
+                    / f"ws_response_{index}.wav"
                 )
 
-                print("Audio received!")
+                path.write_bytes(
+                    base64.b64decode(
+                        message["audio"]
+                    )
+                )
 
-                break
+                print("Audio saved:", path)
 
-            data = json.loads(message)
+            else:
 
-            print(data)
+                print(message)
 
-            if data.get("type") == "error":
-                break
+            if event_type in [
+                "done",
+                "error",
+                "no_speech"
+            ]:
 
-            if (
-                data.get("type") == "status"
-                and data.get("status") == "idle"
-            ):
                 break
 
 

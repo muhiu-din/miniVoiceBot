@@ -67,10 +67,12 @@ def generate_response(
         text_ids, audio = model.generate(
             **inputs,
             return_audio=True,
-
             thinker_max_new_tokens=64,
             talker_max_new_tokens=512,
-
+            thinker_do_sample=True,
+            thinker_temperature=0.7,
+            thinker_top_p=0.9,
+            thinker_repetition_penalty=1.2,
             thinker_stopping_criteria=criteria,
             talker_stopping_criteria=criteria
         )
@@ -122,7 +124,10 @@ def generate_response(
             thinker_max_new_tokens=64,
             thinker_use_cache=True,
             talker_use_cache=True,
-            talker_max_new_tokens=512
+            talker_max_new_tokens=512,
+            thinker_do_sample=False,
+            thinker_repetition_penalty=1.15,
+
         )
 
     new_tokens = text_ids[
