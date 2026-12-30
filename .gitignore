@@ -37,11 +37,18 @@ models/
 **/pytorch_model*.bin
 
 # Runtime databases, vector indexes, and generated audio
-data/*.db
-data/*.db-*
-data/vector_db/
-audio/*.wav
-audio/*.mp3
+/data/
+/audio/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*-*
+*.db.bak
+/backups/
+/transcripts/
+/recordings/
+/exports/
 
 # Editor and operating-system files
 .vscode/*
@@ -49,3 +56,16 @@ audio/*.mp3
 .idea/
 .DS_Store
 Thumbs.db
+
+*.log
+/logs/
+*.pem
+*.key
+*.pfx
+*.tsbuildinfo
+/finetuning_new/
+backend/experiments/*_results.json
+/docs/screenshots/failure.png
+/docs/screenshots/live.png
+playwright-report/
+test-results/

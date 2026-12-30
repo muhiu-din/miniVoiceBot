@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    // Vendored ONNX Runtime bundles used by the browser VAD.
+    "public/vad/**",
     "build/**",
     "next-env.d.ts",
   ]),

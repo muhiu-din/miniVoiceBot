@@ -1,6 +1,7 @@
 import subprocess
 import json
 import atexit
+import os
 
 from pathlib import Path
 
@@ -20,10 +21,24 @@ TRANSLATOR_PATH = (
 
 process = None
 
+# Translation is an optional feature. Native English generation should not
+# require the separate IndicTrans2 environment to be installed or healthy.
+TRANSLATOR_ENABLED = os.getenv(
+    "MINIVOICEBOT_RESPONSE_MODE",
+    "native"
+).strip().lower() == "translated"
+
+
+def translator_enabled():
+    return TRANSLATOR_ENABLED
+
 
 def start_translator():
 
     global process
+
+    if not TRANSLATOR_ENABLED:
+        return
 
     if process is not None and process.poll() is None:
         return
@@ -74,6 +89,9 @@ def start_translator():
 
 
 def translate(text):
+
+    if not TRANSLATOR_ENABLED:
+        return text
 
     start_translator()
 

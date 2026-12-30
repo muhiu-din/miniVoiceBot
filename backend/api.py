@@ -1,10 +1,12 @@
 import asyncio
 import logging
 from database import init_db
-from knowledge_api import router as knowledge_router
+import csr
+from company_api import init_companies, router as company_router
+
 import json
 import time
-from processing_api import router as processing_router
+
 from ws_auth import (
     authenticate_websocket,
     refresh_websocket_auth
@@ -26,7 +28,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from translation_client import (
     start_translator,
-    stop_translator
+    stop_translator,
+    translator_enabled
 )
 
 from speaker import warmup
@@ -62,9 +65,13 @@ async def lifespan(app: FastAPI):
             init_db
         )
 
-        await asyncio.to_thread(
-            start_translator
-        )
+        await asyncio.to_thread(init_companies)
+        await asyncio.to_thread(csr.init_desk)
+
+        if translator_enabled():
+            await asyncio.to_thread(
+                start_translator
+            )
 
         await asyncio.to_thread(
             warmup
@@ -85,14 +92,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
 
-    title="MiniVoiceBot API",
+    title="CSRvoiceBot API",
 
     lifespan=lifespan
 )
 
-app.include_router(knowledge_router)
+app.include_router(csr.portal)
+app.include_router(company_router)
+app.include_router(csr.router)
 
-app.include_router(processing_router)
+
 
 
 # ============================
@@ -108,7 +117,9 @@ app.add_middleware(
         "http://localhost:3000",
         "https://mini-voice-bot.vercel.app",
 
-        "http://127.0.0.1:3000"
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001"
     ],
 
     allow_credentials=True,
@@ -196,6 +207,16 @@ async def voice_websocket(
         return
 
     tenant_id = user.user_id
+    company = websocket.query_params.get("company")
+    call = {}
+    try:
+        customer = await asyncio.to_thread(csr.authorize_support, company, {"user_id": tenant_id})
+        if customer:
+            call["id"] = websocket.query_params.get("call")
+            await asyncio.to_thread(csr.own_call, company, tenant_id, call["id"])
+    except HTTPException:
+        await websocket.close(code=4403)
+        return
 
 
     # Only one active inference session
@@ -323,7 +344,8 @@ async def voice_websocket(
 
                         turn_cancel,
                         tenant_id=tenant_id,
-                        preferred_language=preferred_language
+                        preferred_language=preferred_language,
+                        company=company, call=call, customer=customer
                     )
                 )
 
@@ -719,10 +741,13 @@ async def voice_websocket(
                     # Clear history
 
                     elif command == "clear":
-
+                        if customer:
+                            await send_event({"type": "error", "message": "Start a new conversation instead."})
+                            continue
                         await stop_active_turn()
 
 
+                        call = {}
                         clear_history(tenant_id)
 
 

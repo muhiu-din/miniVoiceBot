@@ -1,11 +1,11 @@
 from time import perf_counter
 
-from recorder import record_audio
+from desktop.recorder import record_audio, INPUT_PATH
 from transcriber import transcribe_audio
 from conversation import clear_history
 from speaker import speak, warmup
 from translation_client import start_translator
-from audio_pipeline import stream_response
+from desktop.audio_pipeline import stream_response
 
 
 def main():
@@ -14,7 +14,7 @@ def main():
 
     warmup()
 
-    print("Interruptible MiniVoiceBot is ready!")
+    print("Interruptible CSRvoiceBot is ready!")
 
     speak(
         "السلام علیکم، میں آپ کی کیا مدد کر سکتا ہوں؟",
@@ -30,7 +30,7 @@ def main():
 
             record_audio()
 
-            audio_path = "audio/input.wav"
+            audio_path = str(INPUT_PATH)
 
         else:
 

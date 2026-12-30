@@ -40,9 +40,10 @@ export async function createNeuralVAD(
 
         negativeSpeechThreshold: 0.35,
 
-        minSpeechMs: 400,
+        // Keep short confirmations such as yes and no.
+        minSpeechMs: 160,
 
-        redemptionMs: 900,
+        redemptionMs: 800,
 
         preSpeechPadMs: 450,
 

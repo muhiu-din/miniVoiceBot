@@ -2,7 +2,12 @@
 # Common Urdu sentences do not need to be listed.
 # Keep this list short. Changes apply to the next transcription.
 
-MiniVoiceBot
+support ticket
+check my ticket
+order number
+return policy
+refund
+CSRvoiceBot
 Muhiu Din
 Sky47
 Air University

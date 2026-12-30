@@ -180,7 +180,7 @@ def transcribe_audio(audio_path, preferred_language=None):
     )
 
 
-    if len(audio) == 0:
+    if len(audio) == 0 or abs(audio).max() < 0.001:
 
         return "", "ur"
 
@@ -197,7 +197,7 @@ def transcribe_audio(audio_path, preferred_language=None):
     else:
         detected, probabilities = language_scores(audio)
         candidates = {
-            language: transcribe_candidate(audio, language)
+            language: transcribe_candidate(audio, language, use_hotwords=True)
             for language in ("ur", "en")
         }
         scores = {

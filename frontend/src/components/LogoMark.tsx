@@ -1,14 +1,17 @@
-export default function LogoMark({ className = "" }: { className?: string }) {
-    return (
-        <span
-            className={`grid h-9 w-9 place-items-center rounded-xl bg-white text-zinc-950 shadow-[0_0_24px_-6px_rgba(255,255,255,.6)] ${className}`}
-        >
-            <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden>
-                <rect x="2" y="7" width="2.4" height="6" rx="1.2" />
-                <rect x="6.4" y="3.5" width="2.4" height="13" rx="1.2" />
-                <rect x="10.8" y="5.5" width="2.4" height="9" rx="1.2" />
-                <rect x="15.2" y="8" width="2.4" height="4" rx="1.2" />
-            </svg>
-        </span>
-    );
+﻿export default function LogoMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.4"
+      strokeLinecap="round"
+    >
+      <path d="M4 15v8M10 7v18M16 14v5M22 7v18" />
+      <path d="M28 15v8" stroke="var(--accent)" />
+    </svg>
+  );
 }
